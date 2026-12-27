@@ -16,15 +16,32 @@ return [
     | The seam is here so an app can select it once the proxy ships.
     |
     */
-    'driver' => env('VIRA_DRIVER', 'ephemeral'),
+    'driver' => env('VIRA_DRIVER', 'proxy'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Proxy driver (vira-proxy)
+    |--------------------------------------------------------------------------
+    |
+    | Used when driver=proxy. The browser gets a short-lived HS256 ticket (signed with `secret`,
+    | shared with the @elgiborsolution/vira-proxy service) and connects to `ws_url`; the proxy
+    | relays to Gemini with the server key from the whitelisted box. Required for an IP-restricted key.
+    |
+    */
+    'proxy' => [
+        'ws_url' => env('VIRA_PROXY_WS_URL', 'wss://vira.console.simamat.id/vira'),
+        'secret' => env('VIRA_PROXY_SECRET', ''),
+    ],
 
     /*
     |--------------------------------------------------------------------------
     | Live session shape (returned to the client)
     |--------------------------------------------------------------------------
     */
-    'model' => env('VIRA_MODEL', 'gemini-2.0-flash-live-001'),
-    'voice' => env('VIRA_VOICE', 'Aoede'),
+    // Validated live on the target key: gemini-live-1 (half-cascade, reliable tool-calling, ID+EN).
+    // For best TTS voice ("Puck"/native audio) try gemini-2.5-flash-native-audio-preview-* instead.
+    'model' => env('VIRA_MODEL', 'gemini-live-1'),
+    'voice' => env('VIRA_VOICE', 'Puck'),
     'ws_base_url' => env(
         'VIRA_WS_BASE_URL',
         'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent'

@@ -6,10 +6,14 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Added
 
-- Ephemeral token mint `POST /ai/vira/token` (permission `Vira.Sessions.Create`): mints a short-lived,
-  single-use Gemini ephemeral auth token from the server-held API key, with per-user hourly cap and
-  TTL capped by `session_caps.max_seconds`. Outbound HTTP has a timeout and is never retried; the key
-  is never returned or logged.
+- Session token `POST /ai/vira/token` (permission `Vira.Sessions.Create`), two drivers, per-user
+  hourly cap, shared response shape `{ token, expiresAt, wsBaseUrl, model, voice }`:
+  - **`proxy` (default):** mints a short-lived HS256 ticket for the `@elgiborsolution/vira-proxy`
+    sidecar (`vira.proxy.secret` shared), so an IP-restricted Gemini key never reaches the browser.
+  - **`ephemeral`:** mints a single-use Gemini ephemeral token (uses `bidiGenerateContentSetup`, the
+    field Google accepts; `liveConnectConstraints` is rejected). Outbound HTTP has a timeout and is
+    never retried; the key is never returned or logged.
+  - Default model `gemini-live-1`, voice `Puck` (validated live).
 - Tier-B data-tool gateway `POST /ai/vira/tool` (permission `Vira.Tools.Run`): `ViraTool` contract,
   `ToolRegistry` allow-list, per-tool arg validation, and the example `TopCustomers` tool running a
   fixed, parameterised, tenant-scoped query.

@@ -42,7 +42,9 @@ final class EphemeralTokenClient
                 'uses' => 1, // single session (reconnects to that session still allowed)
                 'expireTime' => $this->rfc3339($expireTime),
                 'newSessionExpireTime' => $this->rfc3339($startWindow),
-                'liveConnectConstraints' => [
+                // Google rejects `liveConnectConstraints`; the accepted field is `bidiGenerateContentSetup`
+                // (verified live, 2026-12-27). Pins the token to one model.
+                'bidiGenerateContentSetup' => [
                     'model' => 'models/'.config('vira.model'),
                 ],
             ]);

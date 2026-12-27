@@ -66,13 +66,18 @@ The client connects to `wsBaseUrl` passing `token` as the Live API access token 
 
 ### Drivers
 
-- **`ephemeral` (default, built):** the client connects to Gemini directly with the minted token.
-  The token *is* the security boundary, so the server API key must **not** be IP-locked. This is
-  Google's recommended model for browser clients.
-- **`proxy` (seam only):** when the key is IP-restricted you cannot ship it (even ephemerally) to the
-  browser, so the server relays the WebSocket itself. Not implemented in 1.0 — `POST /ai/vira/token`
-  returns `501` under this driver. The config seam and the 501 are in place so an app can switch once
-  the proxy ships; implementing it does not change the token/tool/eval contract.
+- **`proxy` (default, built):** the server mints a short-lived **HS256 ticket** (signed with
+  `vira.proxy.secret`, shared with the `@elgiborsolution/vira-proxy` sidecar) and returns
+  `wsBaseUrl` = the proxy. The proxy relays the WebSocket to Gemini with the raw key from a
+  whitelisted box, so the key stays server-side. **Required when the Gemini key is IP-restricted**
+  (ephemeral tokens are blocked by that restriction — verified live). Ticket claims:
+  `{ sub, tenant, model, max_seconds, iat, exp }`.
+- **`ephemeral` (built):** the client connects to Gemini directly with a minted ephemeral token.
+  The token *is* the security boundary, so the server API key must **not** be IP-locked. Google's
+  recommended model for browser clients when you can drop the IP restriction.
+
+Both drivers share the same auth gate, per-hour session cap, and response shape
+(`{ token, expiresAt, wsBaseUrl, model, voice }`); switching is a one-line `VIRA_DRIVER` change.
 
 ### Data tools (Tier-B gateway)
 

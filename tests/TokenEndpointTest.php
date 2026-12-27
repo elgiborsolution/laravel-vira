@@ -32,6 +32,7 @@ class TokenEndpointTest extends TestCase
 
     public function test_mints_a_token_and_returns_the_session_shape(): void
     {
+        config(['vira.driver' => 'ephemeral']);
         $this->fakeGoogleOk();
 
         $this->actingAs($this->userWith(['Vira.Sessions.Create']), 'api')
@@ -50,12 +51,14 @@ class TokenEndpointTest extends TestCase
                 && $request->hasHeader('x-goog-api-key', 'SECRET-TEST-KEY-should-never-leak')
                 && $request['uses'] === 1
                 && isset($request['expireTime'], $request['newSessionExpireTime'])
+                && isset($request['bidiGenerateContentSetup']['model']) // accepted field, not liveConnectConstraints
                 && ! str_contains($request->url(), 'SECRET-TEST-KEY'); // key never in the URL
         });
     }
 
     public function test_does_not_retry_on_failure_and_never_logs_the_key(): void
     {
+        config(['vira.driver' => 'ephemeral']);
         Log::spy();
         Http::fake(['*/auth_tokens' => Http::response(['error' => 'boom'], 500)]);
 

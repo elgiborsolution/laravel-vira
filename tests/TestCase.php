@@ -45,6 +45,8 @@ abstract class TestCase extends Orchestra
         $app['config']->set('auth.providers.users.model', User::class);
 
         $app['config']->set('vira.gemini.api_key', 'SECRET-TEST-KEY-should-never-leak');
+        $app['config']->set('vira.proxy.secret', 'test-proxy-secret-shared-with-sidecar');
+        $app['config']->set('vira.proxy.ws_url', 'wss://vira.example.test/vira');
     }
 
     /** @param  array<int, string>  $permissions */
