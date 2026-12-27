@@ -1,0 +1,13 @@
+# elgibor-solution/laravel-vira
+
+> Backend for Vira, an in-app realtime AI voice assistant (Google Gemini Live API) for Elgibor Angular ERP frontends. Three routes under `ai/vira` (`['api','auth:api']`): `POST /token` (permission `Vira.Sessions.Create`) mints a short-lived single-use Gemini ephemeral auth token from the server-held `GEMINI_API_KEY` (per-user hourly cap, TTL cap, timeout, no retry, key never returned/logged) and returns `{token, expiresAt, model, wsBaseUrl, voice}`; `POST /tool` (permission `Vira.Tools.Run`) runs an allow-listed `ViraTool` whose `handle()` executes a FIXED parameterised, tenant-scoped query (model/browser never supply SQL/table/column/tenant); `POST /eval` (auth) writes a `vira_eval_logs` row for "Lapor Bug/Data". Config `driver` seam: `ephemeral` (built) vs `proxy` (501 stub). Namespace `ElgiborSolution\Vira`.
+
+- Default `ephemeral` driver requires the Gemini API key NOT be IP-locked (the token is the boundary).
+- One example tool: `Tools\TopCustomers` (`top_customers`).
+
+## Docs
+
+- [README](https://github.com/elgibor-solution/laravel-vira/blob/main/README.md): install, config, routes, drivers, tools, permissions, security notes
+- [AGENTS.md](https://github.com/elgibor-solution/laravel-vira/blob/main/AGENTS.md): concise reference for developers and AI agents
+- [CHANGELOG](https://github.com/elgibor-solution/laravel-vira/blob/main/CHANGELOG.md)
+- [Config](https://github.com/elgibor-solution/laravel-vira/blob/main/config/vira.php)

@@ -1,0 +1,33 @@
+#!/usr/bin/env php
+<?php
+
+// esol-lint readme [README.md]   README has the standard H2 headings in order
+// esol-lint money <path>...       no float casts/functions/types in money paths
+
+foreach ([__DIR__.'/../vendor/autoload.php', __DIR__.'/../../../autoload.php'] as $autoload) {
+    if (is_file($autoload)) {
+        require $autoload;
+        break;
+    }
+}
+
+use ElgiborSolution\Vira\Lint\Lint;
+
+$command = $argv[1] ?? '';
+$args = array_slice($argv, 2);
+
+$problems = match ($command) {
+    'readme' => Lint::readme($args[0] ?? 'README.md'),
+    'money' => $args === [] ? ['money: give at least one path'] : Lint::money($args),
+    default => ["usage: esol-lint readme [README.md] | esol-lint money <path>..."],
+};
+
+foreach ($problems as $problem) {
+    fwrite(STDERR, $problem.PHP_EOL);
+}
+
+if ($problems === []) {
+    fwrite(STDOUT, "esol-lint {$command}: ok".PHP_EOL);
+}
+
+exit($problems === [] ? 0 : 1);

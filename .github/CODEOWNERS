@@ -1,0 +1,5 @@
+# Vira backend: security boundaries live in the token mint and the tool gateway.
+* @elgibor-solution
+/src/Gemini/ @elgibor-solution
+/src/Tools/ @elgibor-solution
+/src/Http/ @elgibor-solution
